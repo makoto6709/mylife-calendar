@@ -39,7 +39,36 @@ function parseJmaForecast(json,area='080010',station='40201'){
 /** JMA weather codes: the first digit is the main weather (1 晴れ, 2 くもり, 3 雨, 4 雪). */
 function weatherIcon(code){return {1:'☀️',2:'☁️',3:'☔',4:'⛄'}[String(code||'')[0]]||'';}
 function weatherLabel(code){return {1:'晴れ',2:'くもり',3:'雨',4:'雪'}[String(code||'')[0]]||'';}
-const api={dateKey,timeLocal,keyAdd,validDate,makeLocalISO,allDayCopies,oneHourLater,workTravel,alarmTimes,parseJmaForecast,weatherIcon,weatherLabel};root.MyLifeCore=api;if(typeof module!=='undefined')module.exports=api;
+// Japanese national holidays under the current rules (2022–2099).
+// 2026 and 2027 equinoxes match the Cabinet Office's published dates;
+// from 2028 onward the equinox formula is a forecast until officially announced.
+// https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
+const holidayYears=new Map();
+function japaneseHolidayName(key){
+ const year=Number(String(key).slice(0,4));
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||year<2022||year>2099)return '';
+ if(!holidayYears.has(year)){
+  const days=new Map(),date=(m,d)=>year+'-'+pad(m)+'-'+pad(d),weekday=k=>new Date(k+'T00:00:00Z').getUTCDay();
+  const monday=(m,n)=>date(m,1+(8-weekday(date(m,1)))%7+(n-1)*7);
+  const equinox=(base)=>Math.floor(base+0.242194*(year-1980)-Math.floor((year-1980)/4));
+  const spring=year===2026?20:year===2027?21:equinox(20.8431);
+  const autumn=year===2026||year===2027?23:equinox(23.2488);
+  for(const [k,name] of [
+   [date(1,1),'元日'],[monday(1,2),'成人の日'],[date(2,11),'建国記念の日'],[date(2,23),'天皇誕生日'],
+   [date(3,spring),'春分の日'],[date(4,29),'昭和の日'],[date(5,3),'憲法記念日'],[date(5,4),'みどりの日'],[date(5,5),'こどもの日'],
+   [monday(7,3),'海の日'],[date(8,11),'山の日'],[monday(9,3),'敬老の日'],[date(9,autumn),'秋分の日'],
+   [monday(10,2),'スポーツの日'],[date(11,3),'文化の日'],[date(11,23),'勤労感謝の日']
+  ])days.set(k,name);
+  // Use only national holidays, not added days off, to apply Article 3.
+  const national=new Set(days.keys());
+  const next=k=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
+  for(const k of national){const between=next(k);if(!national.has(between)&&national.has(next(between)))days.set(between,'国民の休日');}
+  for(const k of national){if(weekday(k)!==0)continue;let substitute=next(k);while(national.has(substitute))substitute=next(substitute);days.set(substitute,'振替休日');}
+  holidayYears.set(year,days);
+ }
+ return holidayYears.get(year).get(key)||'';
+}
+const api={japaneseHolidayName,dateKey,timeLocal,keyAdd,validDate,makeLocalISO,allDayCopies,oneHourLater,workTravel,alarmTimes,parseJmaForecast,weatherIcon,weatherLabel};root.MyLifeCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
 
 

@@ -55,3 +55,13 @@ input.dimmed{opacity:.45}html{touch-action:manipulation;-webkit-text-size-adjust
 .dayOrderRow{display:flex;gap:6px;align-items:stretch}.dayOrderRow .eventCard{flex:1;min-width:0}.dayOrderActions{display:flex;gap:4px}.dayOrderActions button{min-width:42px;padding:8px;font-size:20px}.dayOrderDone{align-self:flex-end;margin-bottom:6px}.eventCard{-webkit-touch-callout:none}
 
 .dayDragging{opacity:.25}.dayDragGhost{box-shadow:0 12px 30px #12284044;opacity:.96;border-radius:12px;transition:transform .06s ease;will-change:transform}.dayDragGhost .eventCard{transform:none!important}.eventCard{-webkit-touch-callout:none;user-select:none}
+
+/* National holidays stay separate from personal/shared event lanes. */
+.week.hasHoliday{grid-template-rows:50px repeat(5,18px) 14px}
+.week.hasHoliday.hasTemps{grid-template-rows:68px repeat(5,18px) 14px}
+.week .day.holiday .daynum{color:#ce6676}
+.week .day.holiday.today .daynum{color:#ce6676;background:#fbe9ed}
+.week .holidayName{position:absolute;top:25px;left:2px;right:2px;font-size:10px;line-height:12px;font-weight:700;color:#ce6676;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.week.hasTemps .holidayName{top:43px}
+.dayHoliday{margin:4px 0 0;color:#ce6676;font-size:14px;font-weight:700}
+.dayHoliday:empty{display:none}
