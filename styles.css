@@ -59,6 +59,7 @@ input.dimmed{opacity:.45}html{touch-action:manipulation;-webkit-text-size-adjust
 /* National holidays stay separate from personal/shared event lanes. */
 .week.hasHoliday{grid-template-rows:50px repeat(5,18px) 14px}
 .week.hasHoliday.hasTemps{grid-template-rows:68px repeat(5,18px) 14px}
+.week .day.holiday{background-color:#fff0f0}
 .week .day.holiday .daynum{color:#ce6676}
 .week .day.holiday.today .daynum{color:#ce6676;background:#fbe9ed}
 .week .holidayName{position:absolute;top:25px;left:2px;right:2px;font-size:10px;line-height:12px;font-weight:700;color:#ce6676;text-align:center;overflow-wrap:anywhere;pointer-events:none}
